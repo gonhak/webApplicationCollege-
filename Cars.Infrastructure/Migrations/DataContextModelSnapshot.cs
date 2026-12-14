@@ -3,6 +3,7 @@ using System;
 using Cars.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
@@ -121,6 +122,39 @@ namespace Cars.Infrastructure.Migrations
                     b.ToTable("Cars");
                 });
 
+            modelBuilder.Entity("Cars.Domain.CarPhoto", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+                    b.Property<Guid>("CarId").HasColumnType("TEXT");
+                    b.Property<string>("ContentType").IsRequired().HasColumnType("TEXT");
+                    b.Property<string>("FileName").IsRequired().HasColumnType("TEXT");
+                    b.Property<bool>("IsMain").HasColumnType("INTEGER");
+                    b.Property<long>("SizeBytes").HasColumnType("INTEGER");
+                    b.Property<DateTime>("UploadedAtUtc").HasColumnType("TEXT");
+                    b.Property<string>("Url").IsRequired().HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.HasIndex("CarId");
+                    b.ToTable("CarPhotos");
+                });
+
+            modelBuilder.Entity("Cars.Domain.Equipment", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+                    b.Property<string>("Name").IsRequired().HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.HasIndex("Name").IsUnique();
+                    b.ToTable("Equipment");
+                });
+
+            modelBuilder.Entity("CarEquipment", b =>
+                {
+                    b.Property<Guid>("CarsId").HasColumnType("TEXT");
+                    b.Property<Guid>("EquipmentId").HasColumnType("TEXT");
+                    b.HasKey("CarsId", "EquipmentId");
+                    b.HasIndex("EquipmentId");
+                    b.ToTable("CarEquipment");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -169,6 +203,32 @@ namespace Cars.Infrastructure.Migrations
 
                     b.ToTable("AspNetRoleClaims", (string)null);
                 });
+
+            modelBuilder.Entity("Cars.Domain.CarPhoto", b =>
+                {
+                    b.HasOne("Cars.Domain.Car", "Car")
+                        .WithMany("Photos").HasForeignKey("CarId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.Navigation("Car");
+                });
+
+            modelBuilder.Entity("CarEquipment", b =>
+                {
+                    b.HasOne("Cars.Domain.Car", null).WithMany().HasForeignKey("CarsId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("Cars.Domain.Equipment", null).WithMany().HasForeignKey("EquipmentId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                });
+
+            modelBuilder.Entity("Cars.Domain.Car", b =>
+                {
+                    b.HasMany("Cars.Domain.Equipment", "Equipment").WithMany("Cars")
+                        .UsingEntity("CarEquipment", typeof(Dictionary<string, object>),
+                            r => r.HasOne("Cars.Domain.Equipment", null).WithMany().HasForeignKey("EquipmentId").OnDelete(DeleteBehavior.Cascade).IsRequired(),
+                            l => l.HasOne("Cars.Domain.Car", null).WithMany().HasForeignKey("CarsId").OnDelete(DeleteBehavior.Cascade).IsRequired(),
+                            j => { j.HasKey("CarsId", "EquipmentId"); j.HasIndex("EquipmentId"); j.ToTable("CarEquipment"); });
+                    b.Navigation("Equipment");
+                    b.Navigation("Photos");
+                });
+
+            modelBuilder.Entity("Cars.Domain.Equipment", b => b.Navigation("Cars"));
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {

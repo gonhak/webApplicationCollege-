@@ -24,6 +24,8 @@ public class GetCarsList
         {
             return await _context.Cars
                 .AsNoTracking()
+                .Include(car => car.Equipment)
+                .Include(car => car.Photos)
                 .ToListAsync(cancellationToken);
         }
     }

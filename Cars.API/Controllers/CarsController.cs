@@ -1,5 +1,6 @@
 using Cars.Application.Cars;
 using Cars.Domain;
+using Cars.API.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -17,13 +18,14 @@ public class CarsController : BaseApiController
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<Car>>> GetCars()
+    public async Task<ActionResult<List<CarDto>>> GetCars()
     {
-        return await _sender.Send(new GetCarsList.Query());
+        var cars = await _sender.Send(new GetCarsList.Query());
+        return cars.Select(CarDtoMapper.ToDto).ToList();
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<Car>> GetCar(Guid id)
+    public async Task<ActionResult<CarDto>> GetCar(Guid id)
     {
         var car = await _sender.Send(new Details.Query { Id = id });
         if (car is null)
@@ -31,14 +33,14 @@ public class CarsController : BaseApiController
             return NotFound();
         }
 
-        return car;
+        return CarDtoMapper.ToDto(car);
     }
 
     [HttpPost]
-    public async Task<ActionResult<Car>> CreateCar(Car car)
+    public async Task<ActionResult<CarDto>> CreateCar(Car car)
     {
         var result = await _sender.Send(new Create.Command { Car = car });
-        return CreatedAtAction(nameof(GetCar), new { id = result.Id }, result);
+        return CreatedAtAction(nameof(GetCar), new { id = result.Id }, CarDtoMapper.ToDto(result));
     }
 
     [HttpPut("{id:guid}")]

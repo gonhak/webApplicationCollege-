@@ -25,6 +25,8 @@ public class Details
         {
             return await _context.Cars
                 .AsNoTracking()
+                .Include(car => car.Equipment)
+                .Include(car => car.Photos)
                 .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
         }
     }

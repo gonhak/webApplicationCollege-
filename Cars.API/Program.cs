@@ -98,12 +98,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseCors("CorsPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-// Migracja i dane startowe przy uruchomieniu aplikacji.
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;

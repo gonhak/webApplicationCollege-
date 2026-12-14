@@ -453,12 +453,151 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Equipment and photos",
+      "item": [
+        {
+          "name": "GET Available Equipment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/equipment"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const items = pm.response.json();",
+                  "if (items.length > 0) pm.collectionVariables.set(\"equipmentId1\", items[0].id);",
+                  "if (items.length > 1) pm.collectionVariables.set(\"equipmentId2\", items[1].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Replace Car Equipment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"equipmentIds\":[\"{{equipmentId1}}\",\"{{equipmentId2}}\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/cars/{{carId}}/equipment"
+          }
+        },
+        {
+          "name": "POST Upload Car Photo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/cars/{{carId}}/photos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const photo = pm.response.json();",
+                  "if (photo.id) pm.collectionVariables.set(\"photoId\", photo.id);",
+                  "if (photo.url) pm.collectionVariables.set(\"photoUrl\", photo.url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Car Photo as Admin (expect 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cars/{{carId}}/photos/{{photoId}}"
+          }
+        },
+        {
+          "name": "GET Car Details with Equipment and Photos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cars/{{carId}}"
+          }
+        },
+        {
+          "name": "GET Open Uploaded Photo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}{{photoUrl}}"
+          }
+        },
+        {
+          "name": "DELETE Car Photo as User (expect 403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cars/{{carId}}/photos/{{photoId}}"
+          }
+        }
+      ]
     }
   ],
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://localhost:7080"
+      "value": "http://localhost:5080"
     },
     {
       "key": "carId",
@@ -486,6 +625,22 @@
     },
     {
       "key": "resetToken",
+      "value": ""
+    },
+    {
+      "key": "equipmentId1",
+      "value": ""
+    },
+    {
+      "key": "equipmentId2",
+      "value": ""
+    },
+    {
+      "key": "photoId",
+      "value": ""
+    },
+    {
+      "key": "photoUrl",
       "value": ""
     }
   ]

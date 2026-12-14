@@ -8,3 +8,8 @@
 *.db-shm
 *.db-wal
 TestResults/
+/work/NuGet.Config
+/work/appdata/
+/work/smoke-photo.png
+/Cars.API/task7-smoke.db
+/Cars.API/cars.db

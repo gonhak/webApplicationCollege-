@@ -7,6 +7,13 @@ public static class Seed
 {
     public static async Task SeedData(DataContext context)
     {
+        var equipmentNames = new[] { "ABS", "ESP", "Klimatyzacja", "Tempomat", "Kamera cofania" };
+        foreach (var name in equipmentNames)
+        {
+            if (!await context.Equipment.AnyAsync(item => item.Name == name))
+                context.Equipment.Add(new Equipment { Name = name });
+        }
+        await context.SaveChangesAsync();
         if (await context.Cars.AnyAsync()) return;
 
         var cars = new List<Car>

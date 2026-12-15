@@ -1,97 +1,191 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
-import { bodyTypes, emptyCar, fuelTypes, type NewCar } from '../models/Car';
+import { bodyTypes, fuelTypes } from '../models/Car';
+import { emptyCarFormValues, type CarFormValues } from '../models/CarFormValues';
+import { getEquipment } from '../services/carService';
+import { queryKeys } from '../queries/queryKeys';
+
+const maxProductionDate = new Date().toISOString().slice(0, 10);
 
 interface CarFormProps {
-  initialValues?: NewCar;
+  initialValues?: CarFormValues;
   submitLabel: string;
-  onSubmit: (car: NewCar) => Promise<void>;
+  onSubmit: (car: CarFormValues) => Promise<void>;
   cancelTo?: string;
+  isSubmitting?: boolean;
+  submitError?: string;
 }
 
 export default function CarForm({
-  initialValues = emptyCar,
+  initialValues = emptyCarFormValues,
   submitLabel,
   onSubmit,
   cancelTo = '/cars',
+  isSubmitting = false,
+  submitError,
 }: CarFormProps) {
-  const [car, setCar] = useState<NewCar>({ ...initialValues });
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<CarFormValues>({ defaultValues: initialValues });
+  const equipmentQuery = useQuery({
+    queryKey: queryKeys.equipment,
+    queryFn: ({ signal }) => getEquipment(signal),
+  });
 
-  const setText = (field: 'brand' | 'model' | 'productionDate', value: string) => {
-    setCar((current) => ({ ...current, [field]: value }));
-  };
-
-  const setNumber = (
-    field: 'doorsNumber' | 'luggageCapacity' | 'engineCapacity' | 'averageFuelConsumption',
-    value: string,
-  ) => {
-    setCar((current) => ({ ...current, [field]: Number(value) }));
-  };
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError('');
-    setSubmitting(true);
-    try {
-      await onSubmit(car);
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Nie udało się zapisać samochodu.');
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  useEffect(() => {
+    reset(initialValues);
+  }, [initialValues, reset]);
 
   return (
-    <form className="car-form" onSubmit={handleSubmit}>
+    <form className="car-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      {submitError && <p className="alert alert-danger form-error" role="alert">{submitError}</p>}
+      {equipmentQuery.isError && (
+        <p className="alert alert-danger" role="alert">{equipmentQuery.error.message}</p>
+      )}
+
       <div className="form-grid">
         <label className="field">
           <span>Marka</span>
-          <input required maxLength={50} value={car.brand} onChange={(event) => setText('brand', event.target.value)} placeholder="np. Toyota" />
+          <input
+            className="form-control"
+            maxLength={50}
+            placeholder="np. Toyota"
+            {...register('brand', {
+              required: 'Marka jest wymagana.',
+              maxLength: { value: 50, message: 'Marka może mieć maksymalnie 50 znaków.' },
+            })}
+          />
+          {errors.brand && <span className="text-danger">{errors.brand.message}</span>}
         </label>
+
         <label className="field">
           <span>Model</span>
-          <input required maxLength={50} value={car.model} onChange={(event) => setText('model', event.target.value)} placeholder="np. Corolla" />
+          <input
+            className="form-control"
+            maxLength={50}
+            placeholder="np. Corolla"
+            {...register('model', {
+              required: 'Model jest wymagany.',
+              maxLength: { value: 50, message: 'Model może mieć maksymalnie 50 znaków.' },
+            })}
+          />
+          {errors.model && <span className="text-danger">{errors.model.message}</span>}
         </label>
+
         <label className="field">
           <span>Liczba drzwi</span>
-          <input type="number" min={2} max={5} required value={car.doorsNumber} onChange={(event) => setNumber('doorsNumber', event.target.value)} />
+          <input
+            className="form-control"
+            type="number"
+            {...register('doorsNumber', {
+              valueAsNumber: true,
+              required: 'Podaj liczbę drzwi.',
+              min: { value: 2, message: 'Samochód musi mieć co najmniej 2 drzwi.' },
+              max: { value: 5, message: 'Samochód może mieć maksymalnie 5 drzwi.' },
+            })}
+          />
+          {errors.doorsNumber && <span className="text-danger">{errors.doorsNumber.message}</span>}
         </label>
+
         <label className="field">
           <span>Pojemność bagażnika (l)</span>
-          <input type="number" min={0} required value={car.luggageCapacity} onChange={(event) => setNumber('luggageCapacity', event.target.value)} />
+          <input
+            className="form-control"
+            type="number"
+            {...register('luggageCapacity', {
+              valueAsNumber: true,
+              required: 'Podaj pojemność bagażnika.',
+              min: { value: 0, message: 'Pojemność nie może być ujemna.' },
+            })}
+          />
+          {errors.luggageCapacity && <span className="text-danger">{errors.luggageCapacity.message}</span>}
         </label>
+
         <label className="field">
           <span>Pojemność silnika (cm³)</span>
-          <input type="number" min={1} required value={car.engineCapacity} onChange={(event) => setNumber('engineCapacity', event.target.value)} />
+          <input
+            className="form-control"
+            type="number"
+            {...register('engineCapacity', {
+              valueAsNumber: true,
+              required: 'Podaj pojemność silnika.',
+              min: { value: 1, message: 'Pojemność musi być większa od zera.' },
+            })}
+          />
+          {errors.engineCapacity && <span className="text-danger">{errors.engineCapacity.message}</span>}
         </label>
+
         <label className="field">
           <span>Rodzaj paliwa</span>
-          <select value={car.fuelType} onChange={(event) => setCar((current) => ({ ...current, fuelType: Number(event.target.value) }))}>
+          <select className="form-select" {...register('fuelType', { valueAsNumber: true })}>
             {fuelTypes.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
           </select>
         </label>
+
         <label className="field">
           <span>Data produkcji</span>
-          <input type="date" required value={car.productionDate} onInput={(event) => setText('productionDate', event.currentTarget.value)} onChange={(event) => setText('productionDate', event.currentTarget.value)} />
+          <input
+            className="form-control"
+            type="date"
+            max={maxProductionDate}
+            {...register('productionDate', {
+              required: 'Podaj datę produkcji.',
+              validate: (value) => value <= maxProductionDate || 'Data produkcji nie może być z przyszłości.',
+            })}
+          />
+          {errors.productionDate && <span className="text-danger">{errors.productionDate.message}</span>}
         </label>
+
         <label className="field">
           <span>Średnie spalanie (l/100 km)</span>
-          <input type="number" min={0.1} step="0.1" required value={car.averageFuelConsumption} onChange={(event) => setNumber('averageFuelConsumption', event.target.value)} />
+          <input
+            className="form-control"
+            type="number"
+            step="0.1"
+            {...register('averageFuelConsumption', {
+              valueAsNumber: true,
+              required: 'Podaj średnie spalanie.',
+              min: { value: Number.EPSILON, message: 'Spalanie musi być większe od zera.' },
+            })}
+          />
+          {errors.averageFuelConsumption && <span className="text-danger">{errors.averageFuelConsumption.message}</span>}
         </label>
+
         <label className="field">
           <span>Typ nadwozia</span>
-          <select value={car.bodyType} onChange={(event) => setCar((current) => ({ ...current, bodyType: Number(event.target.value) }))}>
+          <select className="form-select" {...register('bodyType', { valueAsNumber: true })}>
             {bodyTypes.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
           </select>
         </label>
       </div>
-      {error && <p className="form-error" role="alert">{error}</p>}
+
+      <fieldset className="equipment-picker mt-4">
+        <legend className="form-label">Wyposażenie</legend>
+        {equipmentQuery.isPending ? (
+          <p className="text-secondary">Ładowanie wyposażenia…</p>
+        ) : equipmentQuery.data?.length ? (
+          <div className="row g-2">
+            {equipmentQuery.data.map((item) => (
+              <label className="col-12 col-sm-6 form-check" key={item.id}>
+                <input className="form-check-input" type="checkbox" value={item.id} {...register('equipmentIds')} />
+                <span className="form-check-label">{item.name}</span>
+              </label>
+            ))}
+          </div>
+        ) : (
+          <p className="text-secondary">Brak dostępnych pozycji wyposażenia.</p>
+        )}
+      </fieldset>
+
       <div className="form-actions">
-        <Link className="button button-quiet" to={cancelTo}>Anuluj</Link>
-        <button className="button button-primary" type="submit" disabled={submitting}>
-          {submitting ? 'Zapisywanie…' : submitLabel}
+        <Link className="button button-quiet btn btn-secondary" to={cancelTo}>Anuluj</Link>
+        <button className="button button-primary btn btn-primary" type="submit" disabled={isSubmitting || equipmentQuery.isPending}>
+          {isSubmitting ? 'Zapisywanie…' : submitLabel}
         </button>
       </div>
     </form>

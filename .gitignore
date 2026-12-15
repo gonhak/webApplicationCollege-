@@ -13,3 +13,5 @@ TestResults/
 /work/smoke-photo.png
 /Cars.API/task7-smoke.db
 /Cars.API/cars.db
+/.pnpm-store/
+/Cars.API/wwwroot/uploads/

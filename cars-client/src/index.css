@@ -88,6 +88,8 @@ h1, h2 { font-family: system-ui, 'Segoe UI', sans-serif; color: var(--ink); }
 .back-link { display: inline-block; margin-bottom: 27px; color: var(--muted); }
 .detail-hero { margin-bottom: 32px; display: flex; align-items: end; justify-content: space-between; gap: 20px; }
 .detail-panel { padding: 27px 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.detail-panel.card { padding: 0; }
+.detail-panel .card-body { padding: 27px 30px; }
 .detail-panel h2 { margin: 0 0 20px; font-size: 18px; }
 .detail-grid { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
 .detail-grid div { padding: 17px 12px 17px 0; border-top: 1px solid #edf0e9; }
@@ -102,6 +104,17 @@ h1, h2 { font-family: system-ui, 'Segoe UI', sans-serif; color: var(--ink); }
 .field input:focus, .field select:focus { border-color: #789783; box-shadow: 0 0 0 3px rgba(98,132,108,.13); }
 .form-actions { margin-top: 25px; padding-top: 18px; display: flex; justify-content: end; gap: 10px; border-top: 1px solid #edf0e9; }
 .not-found { width: min(760px, calc(100% - 48px)); margin: 70px auto; }
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.car-main-photo img { width: 100%; max-height: 460px; object-fit: cover; background: var(--green-light); }
+.empty-photo { min-height: 230px; display: grid; place-items: center; border: 1px dashed #cfd8ce; border-radius: 12px; background: rgba(255,254,250,.65); color: var(--muted); }
+.photo-card { overflow: hidden; border-color: var(--line); }
+.gallery-photo { width: 100%; height: 170px; object-fit: cover; }
+.car-photo-upload.card { border-color: var(--line); border-radius: 12px; background: var(--paper); }
+.equipment-picker { min-width: 0; padding: 0; border: 0; }
+.equipment-picker legend { float: none; width: auto; margin-bottom: 10px; font-size: 14px; font-weight: 700; }
+.equipment-picker .form-check { min-height: 24px; padding-left: 32px; }
+.equipment-picker .form-check-input { margin-left: -22px; }
+.form-actions .btn { border-radius: 8px; }
 
 @media (max-width: 800px) {
   .home-hero { min-height: auto; padding: 54px 35px 58px; grid-template-columns: 1fr; }
@@ -131,5 +144,8 @@ h1, h2 { font-family: system-ui, 'Segoe UI', sans-serif; color: var(--ink); }
   .section-heading > .button, .detail-hero > .button { align-self: stretch; }
   .form-grid, .detail-grid { grid-template-columns: 1fr; }
   .car-form, .detail-panel { padding: 20px; }
+  .detail-panel.card { padding: 0; }
+  .detail-panel .card-body { padding: 20px; }
+  .detail-actions { align-items: stretch; }
   .site-footer { font-size: 10px; }
 }

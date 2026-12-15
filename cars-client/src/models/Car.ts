@@ -1,3 +1,6 @@
+import type { CarPhoto } from './CarPhoto';
+import type { Equipment } from './Equipment';
+
 export interface Car {
   id: string;
   brand: string;
@@ -9,21 +12,11 @@ export interface Car {
   productionDate: string;
   averageFuelConsumption: number;
   bodyType: number;
+  equipment: Equipment[];
+  photos: CarPhoto[];
 }
 
-export type NewCar = Omit<Car, 'id'>;
-
-export const emptyCar: NewCar = {
-  brand: '',
-  model: '',
-  doorsNumber: 5,
-  luggageCapacity: 0,
-  engineCapacity: 0,
-  fuelType: 0,
-  productionDate: '',
-  averageFuelConsumption: 0,
-  bodyType: 0,
-};
+export type NewCar = Omit<Car, 'id' | 'equipment' | 'photos'>;
 
 export const fuelTypes = [
   { value: 0, label: 'Benzyna' },

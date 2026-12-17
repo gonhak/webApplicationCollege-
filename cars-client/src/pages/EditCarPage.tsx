@@ -21,7 +21,7 @@ export default function EditCarPage() {
     onSuccess: async (car) => {
       queryClient.setQueryData(queryKeys.car(carId), car);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.cars }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.carsPrefix }),
         queryClient.invalidateQueries({ queryKey: queryKeys.car(carId) }),
       ]);
       navigate(`/cars/${carId}`);

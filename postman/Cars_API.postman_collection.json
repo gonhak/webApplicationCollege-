@@ -592,6 +592,101 @@
           }
         }
       ]
+    },
+    {
+      "name": "Filtering, sorting and pagination",
+      "item": [
+        {
+          "name": "GET Cars - Page 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cars?pageNumber=1&pageSize=5",
+            "description": "Returns up to five cars and pagination metadata."
+          }
+        },
+        {
+          "name": "GET Cars - Page 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cars?pageNumber=2&pageSize=5",
+            "description": "Returns the second page and pagination metadata."
+          }
+        },
+        {
+          "name": "GET Cars - Search brand or model",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cars?search=toyota",
+            "description": "Searches cars by brand or model."
+          }
+        },
+        {
+          "name": "GET Cars - Sort by production date descending",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cars?sortBy=productionDate&sortDirection=desc",
+            "description": "Sorts the full filtered result before pagination."
+          }
+        },
+        {
+          "name": "GET Cars - Filter by equipment (AND)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cars?featureIds={{equipmentId1}}&featureIds={{equipmentId2}}",
+            "description": "Both equipment identifiers must match. Values come from GET Available Equipment."
+          }
+        }
+      ]
     }
   ],
   "variable": [

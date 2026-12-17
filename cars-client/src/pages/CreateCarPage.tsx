@@ -12,7 +12,7 @@ export default function CreateCarPage() {
     mutationFn: (values: CarFormValues) => createCar(values),
     onSuccess: async (car) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.cars }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.carsPrefix }),
         queryClient.invalidateQueries({ queryKey: queryKeys.car(car.id) }),
       ]);
       navigate(`/cars/${car.id}`);

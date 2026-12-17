@@ -1,4 +1,6 @@
 using Cars.Application.Cars;
+using Cars.Application.Cars.DTOs;
+using Cars.Application.Common;
 using Cars.Domain;
 using Cars.API.Dtos;
 using Microsoft.AspNetCore.Authorization;
@@ -18,10 +20,18 @@ public class CarsController : BaseApiController
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<CarDto>>> GetCars()
+    public async Task<ActionResult<PagedResult<CarDto>>> GetCars(
+        [FromQuery] CarQueryParams parameters,
+        CancellationToken cancellationToken)
     {
-        var cars = await _sender.Send(new GetCarsList.Query());
-        return cars.Select(CarDtoMapper.ToDto).ToList();
+        var result = await _sender.Send(new GetCarsList.Query { Params = parameters }, cancellationToken);
+        return Ok(new PagedResult<CarDto>
+        {
+            Items = result.Items.Select(CarDtoMapper.ToDto).ToList(),
+            PageNumber = result.PageNumber,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount,
+        });
     }
 
     [HttpGet("{id:guid}")]
